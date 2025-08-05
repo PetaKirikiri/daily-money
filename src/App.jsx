@@ -48,11 +48,16 @@ function UserSettingsNavbar({ user, activeTab, setActiveTab }) {
     mutation.mutate({ ...settings, ...partial });
   };
 
-  if (isLoading || !settings) return null;
+  // TEMPORARY: Show navbar immediately with default settings
+  const defaultSettings = {
+    activeTab: activeTab,
+    // Add other default settings as needed
+  };
+
   return (
     <Navbar
       user={user}
-      settings={settings}
+      settings={settings || defaultSettings}
       updateSettings={updateSettings}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
@@ -123,6 +128,7 @@ function TanStackAddAreaWrapper({ user, activeTab }) {
 
   // No longer fetch settings.activeTab here, just use local activeTab
   if (activeTab === "incomes") {
+    console.log("🔍 App - rendering incomes tab");
     return (
       <>
         <div className="bg-white/70 rounded-2xl shadow-md">

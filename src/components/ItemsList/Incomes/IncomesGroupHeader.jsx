@@ -4,41 +4,57 @@ import { CSS } from "@dnd-kit/utilities";
 import dndSettings from "../../../dndSettings";
 
 export default function IncomesGroupHeader(props) {
+  // Use only flat props
+  const {
+    id,
+    name,
+    collapsed,
+    editing,
+    overId,
+    type,
+    huggedHeaderId,
+    style,
+    draggableId,
+    index,
+    onEditGroupName,
+    onCancelEdit,
+    onDropZoneUpdate,
+    onCollapseToggle,
+  } = props;
   const headerRef = useRef(null);
 
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useSortable({
-      id: props.node.id,
+      id,
       data: {
         type: "header",
-        node: props.node,
+        ...props,
       },
     });
 
-  // Move all hooks to the top
-  const [inputValue, setInputValue] = useState(props.name);
+  const [inputValue, setInputValue] = useState(name);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    setInputValue(props.name);
-  }, [props.name, props.editing]);
+    setInputValue(name);
+  }, [name, editing]);
 
   useEffect(() => {
-    if (props.editing && inputRef.current) {
+    if (editing && inputRef.current) {
       inputRef.current.focus();
       inputRef.current.select();
     }
-  }, [props.editing]);
+  }, [editing]);
 
   const handleInputChange = (e) => {
     setInputValue(e.target.value);
   };
 
   const handleInputBlur = () => {
-    if (inputValue.trim() && inputValue !== props.name) {
-      props.onEditGroupName(props.node.id, inputValue.trim());
+    if (inputValue.trim() && inputValue !== name) {
+      onEditGroupName && onEditGroupName(id, inputValue.trim());
     } else {
-      props.onCancelEdit();
+      onCancelEdit && onCancelEdit();
     }
   };
 
@@ -46,7 +62,7 @@ export default function IncomesGroupHeader(props) {
     if (e.key === "Enter") {
       handleInputBlur();
     } else if (e.key === "Escape") {
-      props.onCancelEdit();
+      onCancelEdit && onCancelEdit();
     }
   };
 
@@ -54,9 +70,23 @@ export default function IncomesGroupHeader(props) {
   const growDownPx = dndSettings.collidedHeader.howMuchHeaderBGrowsDownPx;
   const growDirection = dndSettings.collidedHeader.growDirection;
 
-  const isDropTarget =
-    props.node.id === props.overId && props.type === "header";
-  const isBeingHugged = props.node.id === props.huggedHeaderId;
+  const isDropTarget = id === overId && type === "header";
+  const isBeingHugged = id === huggedHeaderId;
+
+  console.log(
+    "🔍 IncomesGroupHeader - id:",
+    id,
+    "overId:",
+    overId,
+    "huggedHeaderId:",
+    huggedHeaderId
+  );
+  console.log(
+    "🔍 IncomesGroupHeader - isDropTarget:",
+    isDropTarget,
+    "isBeingHugged:",
+    isBeingHugged
+  );
 
   // Only apply grow-down if isBeingHugged, otherwise use base height
   const baseHeight = 44; // px, matches PlaceholderComponent and visual default
@@ -64,23 +94,31 @@ export default function IncomesGroupHeader(props) {
 
   // Calculate the center of the grown area for drop zone balancing
   useEffect(() => {
+    console.log(
+      "🔍 IncomesGroupHeader useEffect - isBeingHugged:",
+      isBeingHugged,
+      "headerRef.current:",
+      !!headerRef.current
+    );
     if (headerRef.current && isBeingHugged) {
       const rect = headerRef.current.getBoundingClientRect();
       const centerY = rect.top + rect.height / 2;
 
+      console.log(
+        "🔍 IncomesGroupHeader - calling onDropZoneUpdate with grown data"
+      );
       // Notify parent component about the adjusted drop zone center
-      if (props.onDropZoneUpdate) {
-        props.onDropZoneUpdate(props.node.id, {
+      if (onDropZoneUpdate) {
+        onDropZoneUpdate(id, {
           centerY,
           height: rect.height,
           isGrown: true,
         });
       }
     }
-  }, [isBeingHugged, props.node.id, props.onDropZoneUpdate]);
+  }, [isBeingHugged, id, onDropZoneUpdate]);
 
   let finalTransform = transform;
-  // No scale transform for grow-down effect
 
   // When growing upward, adjust the drop zone to be centered in the grown area
   if (
@@ -106,7 +144,7 @@ export default function IncomesGroupHeader(props) {
         background: "#f3f4f6",
         border: "1px dashed #cbd5e1",
         opacity: 0.7,
-        marginLeft: props.style?.marginLeft || 0,
+        marginLeft: style?.marginLeft || 0,
       }}
     />
   );
@@ -122,7 +160,6 @@ export default function IncomesGroupHeader(props) {
   const baseStyle = {
     transform: CSS.Transform.toString(finalTransform),
     height: animatedHeight,
-    // Apply different styling based on grow direction
     ...(isBeingHugged && growDirection === "up"
       ? {
           transformOrigin: "bottom",
@@ -136,7 +173,7 @@ export default function IncomesGroupHeader(props) {
       : isBeingHugged
       ? "#e8f4fd"
       : isDropTarget
-      ? "#e3f0ff" // original blue for drop target
+      ? "#e3f0ff"
       : "white",
     marginBottom: 8,
     borderRadius: isBeingHugged ? 12 : 8,
@@ -148,13 +185,12 @@ export default function IncomesGroupHeader(props) {
     cursor: isDragging ? "grabbing" : "grab",
     fontWeight: "bold",
     userSelect: "none",
-    // scale: isBeingHugged ? 1.02 : 1, // legacy, can be removed if using growScale
-    ...props.style,
+    ...style,
   };
 
   const handleHeaderClick = (e) => {
     e.stopPropagation();
-    if (props.onCollapseToggle) props.onCollapseToggle();
+    if (onCollapseToggle) onCollapseToggle();
   };
 
   return (
@@ -167,14 +203,14 @@ export default function IncomesGroupHeader(props) {
       {...listeners}
       className="group-income-header border-b border-gray-200 p-3 transition-all duration-200 cursor-pointer bg-gray-100 hover:bg-gray-150 flex items-start justify-start"
       style={baseStyle}
-      data-draggableid={props.draggableId}
-      data-index={props.index}
+      data-draggableid={draggableId}
+      data-index={index}
       onClick={handleHeaderClick}
     >
       <span style={{ marginRight: 8, alignSelf: "flex-start" }}>
-        {props.node.collapsed ? "▶" : "▼"}
+        {collapsed ? "▶" : "▼"}
       </span>
-      {props.editing ? (
+      {editing ? (
         <input
           ref={inputRef}
           value={inputValue}
@@ -197,7 +233,7 @@ export default function IncomesGroupHeader(props) {
           className="font-medium text-gray-800"
           style={{ alignSelf: "flex-start" }}
         >
-          {props.name}
+          {name}
         </span>
       )}
     </div>

@@ -70,4 +70,18 @@ const dndSettings = {
   },
 };
 
+// DnD-kit pointer sensor activation constraint (click vs drag threshold)
+export const pointerSensorActivationConstraint = {
+  delay: 180,
+  tolerance: 5,
+};
+
+// Centralized DnD sensor setup for use in all lists
+export function getDefaultDnDSensors({ PointerSensor, KeyboardSensor, useSensor, useSensors }) {
+  return useSensors(
+    useSensor(PointerSensor, { activationConstraint: pointerSensorActivationConstraint }),
+    useSensor(KeyboardSensor)
+  );
+}
+
 export default dndSettings;

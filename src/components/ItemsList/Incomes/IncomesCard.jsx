@@ -1,11 +1,12 @@
 import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { formatCurrency } from "../../../utils/formatters";
 import dndSettings from "../../../dndSettings";
 
 const IncomesCard = React.memo(function IncomesCard({
-  income,
+  id,
+  firebaseId,
+  collapsed = false,
   disabled = false,
 }) {
   const {
@@ -16,19 +17,10 @@ const IncomesCard = React.memo(function IncomesCard({
     transition,
     isDragging,
   } = useSortable({
-    id: income.id,
-    data: { type: "card", id: income.id },
+    id: id || firebaseId,
+    data: { type: "card", id: id || firebaseId },
     disabled,
   });
-
-  function handleClick() {
-    // intentionally left blank
-  }
-
-  if (!income) {
-    return <div style={{ color: "red" }}>Income not found</div>;
-  }
-  const currency = "THB"; // Use a default for now
 
   // Make placeholder invisible when dragging cards if setting is enabled
   const placeholderOpacity =
@@ -49,24 +41,15 @@ const IncomesCard = React.memo(function IncomesCard({
     cursor: isDragging ? "grabbing" : "grab",
   };
 
+  if (collapsed) return null;
+
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-      onClick={handleClick}
-    >
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <div className="bg-white rounded-xl shadow p-3 flex items-center justify-between cursor-pointer transition-colors mb-2">
         <div className="flex items-center gap-3">
           <span className="text-gray-400 text-sm">▶</span>
-          <span className="font-semibold text-sm">{income.name || ""}</span>
-          <span className="text-xs text-gray-500">• {income.source || ""}</span>
-          <span className="text-xs text-gray-500">• {income.period || ""}</span>
+          <span className="font-semibold text-sm">{firebaseId}</span>
         </div>
-        <span className="text-blue-700 font-bold text-base">
-          {formatCurrency(income.amount || 0, currency)}
-        </span>
       </div>
     </div>
   );
